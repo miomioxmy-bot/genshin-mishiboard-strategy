@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>原神 × 密室/剧本杀 · 联合营销方案</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Noto+Serif+SC:wght@300;400;500;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ─── 设计语言：「神话卷轴 · 现代策划」 ───
+       Cinzel 衬线大标题 × Noto Serif SC 正文
+       深宇宙蓝黑为底，烈金为主高亮，神秘紫为辅
+       大量留白 + 不对称构图 + 粒子背景 + 滚动淡入
+    ─────────────────────────────────────────── */
+
+    :root {
+      --ink:       #0A0C1A;
+      --ink2:      #12152B;
+      --gold:      #D4A842;
+      --gold-lt:   #F0C96A;
+      --gold-dim:  #8A6B28;
+      --ivory:     #F5EDD8;
+      --ivory-dim: #C9BEA0;
+      --purple:    #4B1E8A;
+      --purple-lt: #7B46C0;
+      --smoke:     rgba(245,237,216,0.06);
+      --rule:      rgba(212,168,66,0.18);
+      --body-font: "Noto Sans SC", "PingFang SC", sans-serif;
+      --serif:     "Noto Serif SC", "Songti SC", serif;
+      --display:   "Cinzel", serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    ::selection { background: rgba(212,168,66,0.3); color: var(--ivory); }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--body-font);
+      background: var(--ink);
+      color: var(--ivory-dim);
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+
+    /* ─── 粒子画布 ─── */
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+    }
+
+    /* ─── 侧边导航竖排 ─── */
+    .side-nav {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      width: 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      z-index: 200;
+      border-right: 1px solid var(--rule);
+      background: rgba(10,12,26,0.7);
+      backdrop-filter: blur(12px);
+    }
+    .side-nav__logo {
+      position: absolute;
+      top: 22px;
+      font-family: var(--display);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--gold-dim);
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+    }
+    .side-nav a {
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gold-dim);
+      font-size: 10px;
+      font-family: var(--display);
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      transition: all 0.3s;
+      writing-mode: vertical-rl;
+      white-space: nowrap;
+    }
+    .side-nav a:hover, .side-nav a.active {
+      color: var(--gold);
+      border-color: var(--rule);
+      background: rgba(212,168,66,0.08);
+    }
+    @media(max-width:768px){ .side-nav { display: none; } }
+
+    /* ─── 主体偏移（为侧边栏腾空间）─── */
+    .main-wrap {
+      margin-left: 56px;
+      position: relative;
+      z-index: 1;
+    }
+    @media(max-width:768px){ .main-wrap { margin-left: 0; } }
+
+    /* ─── 封面 ─── */
+    .cover {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0 8vw;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 大背景装饰文字 */
+    .cover__bg-text {
+      position: absolute;
+      right: -2vw; top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--display);
+      font-size: clamp(120px, 18vw, 280px);
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(212,168,66,0.07);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: -4px;
+    }
+
+    /* 对角装饰线 */
+    .cover__diag {
+      position: absolute;
+      top: 0; right: 0;
+      width: 45vw; height: 100vh;
+      background: linear-gradient(150deg, transparent 55%, rgba(75,30,138,0.12) 100%);
+      pointer-events: none;
+    }
+
+    /* 顶部小标签 */
+    .cover__eyebrow {
+      font-family: var(--display);
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--gold);
+      opacity: 0.75;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .cover__eyebrow::before {
+      content: '';
+      display: block;
+      width: 40px; height: 1px;
+      background: var(--gold);
+      opacity: 0.5;
+    }
+
+    /* 主标题 */
+    .cover__title {
+      font-family: var(--display);
+      font-size: clamp(42px, 7vw, 96px);
+      font-weight: 700;
+      color: var(--ivory);
+      line-height: 1.05;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+    .cover__title .x-sign {
+      color: var(--gold);
+      font-weight: 400;
+      margin: 0 8px;
+    }
+    .cover__title-sub {
+      font-family: var(--display);
+      font-size: clamp(28px, 4.5vw, 60px);
+      font-weight: 400;
+      color: var(--gold);
+      letter-spacing: 2px;
+      margin-bottom: 32px;
+    }
+
+    /* 副标语 */
+    .cover__tagline {
+      font-family: var(--serif);
+      font-size: clamp(14px, 1.5vw, 17px);
+      color: var(--ivory-dim);
+      opacity: 0.7;
+      max-width: 480px;
+      line-height: 1.9;
+      margin-bottom: 48px;
+      font-weight: 300;
+    }
+
+    /* 指标胶囊行 */
+    .cover__metrics {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .metric-pill {
+      border: 1px solid var(--rule);
+      padding: 10px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: border-color 0.3s;
+    }
+    .metric-pill:hover { border-color: var(--gold); }
+    .metric-pill__val {
+      font-family: var(--display);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .metric-pill__label {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      color: var(--ivory-dim);
+      opacity: 0.6;
+    }
+
+    /* 滚动提示 */
+    .cover__scroll-hint {
+      position: absolute;
+      bottom: 36px; left: 8vw;
+      font-family: var(--display);
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: var(--gold-dim);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: breathe 2.8s ease-in-out infinite;
+    }
+    .cover__scroll-hint::after {
+      content: '';
+      display: block;
+      width: 24px; height: 1px;
+      background: var(--gold-dim);
+    }
+    @keyframes breathe { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+    /* ─── 章节容器通用 ─── */
+    .chapter {
+      padding: clamp(60px,8vw,120px) clamp(28px,8vw,120px);
+      border-top: 1px solid var(--rule);
+      position: relative;
+    }
+
+    /* 章节编号（绝对定位大字） */
+    .chapter__num {
+      position: absolute;
+      top: clamp(40px,5vw,80px);
+      right: clamp(20px,4vw,60px);
+      font-family: var(--display);
+      font-size: clamp(80px,12vw,180px);
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(212,168,66,0.06);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* 章节标题 */
+    .chapter__label {
+      font-family: var(--display);
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--gold);
+      opacity: 0.65;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .chapter__label::after {
+      content: '';
+      flex: 1; max-width: 60px; height: 1px;
+      background: var(--gold);
+      opacity: 0.35;
+    }
+    .chapter__title {
+      font-family: var(--display);
+      font-size: clamp(28px, 4vw, 52px);
+      font-weight: 700;
+      color: var(--ivory);
+      line-height: 1.15;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+    .chapter__title em {
+      font-style: normal;
+      color: var(--gold);
+    }
+    .chapter__intro {
+      font-family: var(--serif);
+      font-size: 14px;
+      color: var(--ivory-dim);
+      opacity: 0.65;
+      max-width: 600px;
+      line-height: 1.9;
+      margin-bottom: 48px;
+      font-weight: 300;
+    }
+
+    /* ─── 滚动淡入 ─── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .fade-up-d1 { transition-delay: 0.1s; }
+    .fade-up-d2 { transition-delay: 0.2s; }
+    .fade-up-d3 { transition-delay: 0.3s; }
+    .fade-up-d4 { transition-delay: 0.4s; }
+    .fade-up-d5 { transition-delay: 0.5s; }
+    .fade-up-d6 { transition-delay: 0.6s; }
+
+    /* ─── 人群对比（第一章）─── */
+    .crowd-split {
+      display: grid;
+      grid-template-columns: 1fr 60px 1fr;
+      gap: 0;
+      margin-bottom: 48px;
+    }
+    @media(max-width:700px){ .crowd-split { grid-template-columns: 1fr; } }
+
+    .crowd-col {
+      padding: 32px 28px;
+      border: 1px solid var(--rule);
+    }
+    .crowd-col:first-child { border-right: none; }
+    .crowd-col:last-child { border-left: none; }
+    .crowd-col__icon {
+      font-size: 32px;
+      margin-bottom: 14px;
+    }
+    .crowd-col__name {
+      font-family: var(--display);
+      font-size: 13px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 20px;
+    }
+    .crowd-col ul { list-style: none; }
+    .crowd-col li {
+      font-size: 13px;
+      color: var(--ivory-dim);
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(245,237,216,0.06);
+      display: grid;
+      grid-template-columns: 14px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    .crowd-col li:last-child { border-bottom: none; }
+    .crowd-col li::before { content: '—'; color: var(--gold); opacity: 0.5; font-size: 10px; margin-top: 5px; }
+
+    .crowd-mid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      font-family: var(--display);
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--gold);
+      opacity: 0.4;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* 重叠人群大卡 */
+    .overlap-card {
+      border: 1px solid var(--rule);
+      padding: 36px 40px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 32px;
+      align-items: center;
+      margin-bottom: 40px;
+      background: linear-gradient(135deg, rgba(75,30,138,0.06) 0%, transparent 60%);
+      position: relative;
+      overflow: hidden;
+    }
+    .overlap-card::before {
+      content: 'OVERLAP';
+      position: absolute;
+      bottom: -12px; right: 20px;
+      font-family: var(--display);
+      font-size: 48px;
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(212,168,66,0.05);
+      pointer-events: none;
+    }
+    .overlap-card__title {
+      font-family: var(--display);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ivory);
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+    .overlap-card__desc {
+      font-family: var(--serif);
+      font-size: 13px;
+      color: var(--ivory-dim);
+      opacity: 0.7;
+      line-height: 1.9;
+    }
+    .overlap-card__desc strong { color: var(--gold); font-weight: 500; }
+    .overlap-pct {
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .overlap-pct__val {
+      font-family: var(--display);
+      font-size: 64px;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .overlap-pct__sub {
+      font-family: var(--display);
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--gold-dim);
+      display: block;
+      margin-top: 6px;
+    }
+
+    /* 共鸣点表格 */
+    .resonance-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .resonance-table th {
+      font-family: var(--display);
+      font-size: 9px;
+      letter-spacing: 2.5px;
+      color: var(--gold);
+      opacity: 0.7;
+      padding: 14px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--rule);
+      font-weight: 600;
+    }
+    .resonance-table td {
+      padding: 14px 18px;
+      color: var(--ivory-dim);
+      border-bottom: 1px solid rgba(245,237,216,0.05);
+      vertical-align: top;
+      line-height: 1.7;
+    }
+    .resonance-table tr:last-child td { border-bottom: none; }
+    .resonance-table tr:hover td { background: rgba(212,168,66,0.03); }
+    .resonance-table .td-dim { color: var(--gold); font-weight: 500; }
+    .resonance-table .td-up { color: #7EC87E; font-size: 12px; }
+
+    /* ─── 合作策略（第二章）─── */
+    .strategy-trio {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--rule);
+      border: 1px solid var(--rule);
+      margin-bottom: 40px;
+    }
+    @media(max-width:700px){ .strategy-trio { grid-template-columns: 1fr; } }
+    .strategy-cell {
+      background: var(--ink);
+      padding: 36px 28px;
+      transition: background 0.3s;
+      cursor: default;
+    }
+    .strategy-cell:hover { background: rgba(212,168,66,0.04); }
+    .strategy-cell__num {
+      font-family: var(--display);
+      font-size: 11px;
+      color: var(--gold-dim);
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+    }
+    .strategy-cell__icon { font-size: 28px; margin-bottom: 16px; }
+    .strategy-cell__title {
+      font-family: var(--display);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ivory);
+      margin-bottom: 12px;
+      letter-spacing: 0.3px;
+    }
+    .strategy-cell__desc {
+      font-size: 13px;
+      color: var(--ivory-dim);
+      opacity: 0.6;
+      line-height: 1.8;
+    }
+
+    /* 联动分级卡片 */
+    .level-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 0;
+    }
+    @media(max-width:900px){ .level-cards { grid-template-columns: repeat(2,1fr); } }
+    @media(max-width:500px){ .level-cards { grid-template-columns: 1fr; } }
+    .level-card {
+      border: 1px solid var(--rule);
+      padding: 24px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .level-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+    .level-card__badge {
+      font-family: var(--display);
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      background: rgba(212,168,66,0.1);
+      padding: 3px 10px;
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+    .level-card__title {
+      font-family: var(--display);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ivory);
+      margin-bottom: 10px;
+    }
+    .level-card__desc {
+      font-size: 12px;
+      color: var(--ivory-dim);
+      opacity: 0.55;
+      line-height: 1.7;
+    }
+    .level-card__bg-num {
+      position: absolute;
+      bottom: -10px; right: 10px;
+      font-family: var(--display);
+      font-size: 60px;
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(212,168,66,0.05);
+      pointer-events: none;
+    }
+
+    /* ─── 互动玩法（第三章）─── */
+    .gameplay-stack { display: flex; flex-direction: column; gap: 2px; }
+    .gameplay-item {
+      border: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .gameplay-item:hover { border-color: rgba(212,168,66,0.4); }
+    .gameplay-item__left {
+      background: rgba(212,168,66,0.04);
+      border-right: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 28px 0 0;
+      gap: 8px;
+    }
+    .gameplay-item__seq {
+      font-family: var(--display);
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--gold-dim);
+    }
+    .gameplay-item__emoji { font-size: 26px; }
+    .gameplay-item__right { padding: 28px 32px; }
+    .gameplay-item__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .gameplay-item__name {
+      font-family: var(--display);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ivory);
+      letter-spacing: 0.3px;
+    }
+    .gameplay-item__tag {
+      font-family: var(--display);
+      font-size: 9px;
+      letter-spacing: 2px;
+      padding: 3px 10px;
+      border: 1px solid;
+    }
+    .tag-core    { color: #E8A545; border-color: rgba(232,165,69,0.35); }
+    .tag-immerse { color: #9B6BDE; border-color: rgba(155,107,222,0.35); }
+    .tag-engage  { color: #4A90D9; border-color: rgba(74,144,217,0.35); }
+    .tag-social  { color: #5BAD72; border-color: rgba(91,173,114,0.35); }
+    .tag-gmv     { color: #D9624A; border-color: rgba(217,98,74,0.35); }
+    .gameplay-item__desc {
+      font-family: var(--serif);
+      font-size: 13px;
+      color: var(--ivory-dim);
+      opacity: 0.65;
+      line-height: 1.9;
+      margin-bottom: 16px;
+    }
+    .gameplay-item__steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .gameplay-step {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    .gameplay-step__num {
+      font-family: var(--display);
+      font-size: 10px;
+      color: var(--gold);
+      opacity: 0.7;
+      padding-top: 3px;
+    }
+    .gameplay-step__text {
+      font-size: 13px;
+      color: var(--ivory-dim);
+      opacity: 0.7;
+      line-height: 1.7;
+    }
+    .gameplay-step__text strong { color: var(--gold-lt); font-weight: 500; }
+
+    /* ─── 权益体系（第四章）─── */
+    .reward-mosaic {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+    @media(max-width:900px){ .reward-mosaic { grid-template-columns: 1fr 1fr; } }
+    @media(max-width:500px){ .reward-mosaic { grid-template-columns: 1fr; } }
+
+    .reward-group {
+      border: 1px solid var(--rule);
+      padding: 24px 20px;
+      transition: border-color 0.3s;
+    }
+    .reward-group:hover { border-color: rgba(212,168,66,0.3); }
+    .reward-group__title {
+      font-family: var(--display);
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rg-digital .reward-group__title { color: #4A90D9; }
+    .rg-physical .reward-group__title { color: var(--gold); }
+    .rg-bundle .reward-group__title { color: #9B6BDE; }
+    .rg-coupon .reward-group__title { color: #5BAD72; }
+
+    .reward-item {
+      font-size: 12px;
+      color: var(--ivory-dim);
+      opacity: 0.6;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(245,237,216,0.04);
+      display: grid;
+      grid-template-columns: 8px 1fr;
+      gap: 10px;
+      line-height: 1.6;
+    }
+    .reward-item:last-child { border-bottom: none; }
+    .reward-item::before {
+      content: '';
+      display: block;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--gold);
+      opacity: 0.4;
+      margin-top: 7px;
+    }
+
+    /* 复购路径流 */
+    .repurchase-flow {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0;
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+    @media(max-width:800px){ .repurchase-flow { grid-template-columns: repeat(3,1fr); } }
+    @media(max-width:480px){ .repurchase-flow { grid-template-columns: repeat(2,1fr); } }
+    .flow-step {
+      padding: 24px 16px;
+      text-align: center;
+      border-right: 1px solid var(--rule);
+      position: relative;
+      transition: background 0.3s;
+    }
+    .flow-step:hover { background: rgba(212,168,66,0.04); }
+    .flow-step:last-child { border-right: none; }
+    .flow-step__emoji { font-size: 22px; margin-bottom: 8px; }
+    .flow-step__label {
+      font-family: var(--display);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ivory);
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
+    .flow-step__sub { font-size: 11px; color: var(--gold); opacity: 0.65; }
+    /* 箭头 */
+    .flow-step::after {
+      content: '›';
+      position: absolute;
+      right: -6px; top: 50%; transform: translateY(-50%);
+      font-size: 16px;
+      color: var(--gold);
+      opacity: 0.4;
+      z-index: 1;
+    }
+    .flow-step:last-child::after { display: none; }
+
+    /* ─── 合作共赢（第五章）─── */
+    .winwin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1px;
+      background: var(--rule);
+      border: 1px solid var(--rule);
+      margin-bottom: 40px;
+    }
+    @media(max-width:700px){ .winwin-grid { grid-template-columns: 1fr; } }
+
+    .winwin-col {
+      background: var(--ink);
+      padding: 36px 28px;
+    }
+    .winwin-col__icon { font-size: 28px; margin-bottom: 16px; }
+    .winwin-col__name {
+      font-family: var(--display);
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .wc-genshin .winwin-col__name { color: #4A90D9; }
+    .wc-meituan .winwin-col__name { color: var(--gold); }
+    .wc-store .winwin-col__name { color: var(--purple-lt); }
+
+    .winwin-item {
+      font-size: 13px;
+      color: var(--ivory-dim);
+      opacity: 0.6;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(245,237,216,0.04);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .winwin-item:last-child { border-bottom: none; }
+    .winwin-item .wi-icon { font-size: 13px; flex-shrink: 0; }
+
+/* 分工矩阵 */
+     .alloc-matrix {
+       display: grid;
+       grid-template-columns: 140px 1fr 1fr 1fr;
+       border: 1px solid var(--rule);
+       overflow: hidden;
+       font-size: 13px;
+     }
+     @media(max-width:800px){ .alloc-matrix { grid-template-columns: 100px 1fr 1fr 1fr; font-size: 11px; } }
+     @media(max-width:560px){ .alloc-matrix { grid-template-columns: 1fr; } }
+
+     /* 表头行 */
+     .am-head {
+       display: contents;
+     }
+     .am-head-cell {
+       padding: 18px 20px;
+       font-family: var(--display);
+       font-size: 11px;
+       font-weight: 700;
+       letter-spacing: 1.5px;
+       text-transform: uppercase;
+       border-bottom: 2px solid;
+     }
+     .am-head-cell.col-label {
+       color: var(--ivory-dim);
+       border-color: var(--rule);
+       border-right: 1px solid var(--rule);
+       background: rgba(10,12,26,0.9);
+     }
+     .am-head-cell.col-genshin {
+       color: #4A90D9;
+       border-color: rgba(74,144,217,0.6);
+       background: rgba(74,144,217,0.06);
+       border-left: 1px solid rgba(74,144,217,0.2);
+     }
+     .am-head-cell.col-store {
+       color: var(--gold);
+       border-color: rgba(212,168,66,0.6);
+       background: rgba(212,168,66,0.06);
+       border-left: 1px solid rgba(212,168,66,0.2);
+     }
+     .am-head-cell.col-meituan {
+       color: #FF6B2B;
+       border-color: rgba(255,107,43,0.6);
+       background: rgba(255,107,43,0.06);
+       border-left: 1px solid rgba(255,107,43,0.2);
+     }
+
+     /* 数据行 */
+     .am-row {
+       display: contents;
+     }
+     .am-row:hover .am-cell { background-color: rgba(255,255,255,0.01); }
+
+     .am-cell {
+       padding: 14px 20px;
+       border-bottom: 1px solid rgba(245,237,216,0.05);
+       vertical-align: middle;
+       line-height: 1.5;
+       transition: background 0.2s;
+     }
+
+     /* 行标签列 */
+     .am-cell.row-label {
+       font-family: var(--display);
+       font-size: 12px;
+       font-weight: 600;
+       color: var(--ivory);
+       letter-spacing: 0.5px;
+       border-right: 1px solid var(--rule);
+       background: rgba(10,12,26,0.5);
+     }
+
+     /* 空单元格 */
+     .am-cell.am-na {
+       text-align: center;
+       color: rgba(245,237,216,0.12);
+       font-size: 16px;
+     }
+
+     /* 原神列有内容 */
+     .am-cell.am-genshin {
+       background: rgba(74,144,217,0.07);
+       border-left: 2px solid rgba(74,144,217,0.35);
+       color: #8FC8F5;
+       font-size: 13px;
+     }
+     .am-cell.am-genshin .am-icon { color: #4A90D9; }
+
+     /* 商家列有内容 */
+     .am-cell.am-store {
+       background: rgba(212,168,66,0.07);
+       border-left: 2px solid rgba(212,168,66,0.35);
+       color: var(--gold-lt);
+       font-size: 13px;
+     }
+     .am-cell.am-store .am-icon { color: var(--gold); }
+
+     /* 美团列有内容 */
+     .am-cell.am-meituan {
+       background: rgba(255,107,43,0.07);
+       border-left: 2px solid rgba(255,107,43,0.35);
+       color: #FFB08A;
+       font-size: 13px;
+     }
+     .am-cell.am-meituan .am-icon { color: #FF6B2B; }
+
+     .am-icon {
+       font-size: 11px;
+       font-weight: 700;
+       margin-right: 6px;
+     }
+     .am-content {
+       display: flex;
+       align-items: flex-start;
+       gap: 4px;
+     }
+
+    /* ─── 落地路径（第六章）─── */
+    .timeline {
+      position: relative;
+      padding-left: 48px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 14px; top: 8px; bottom: 8px;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--gold) 0%, var(--purple-lt) 100%);
+      opacity: 0.3;
+    }
+    .tl-item {
+      position: relative;
+      margin-bottom: 40px;
+    }
+    .tl-item:last-child { margin-bottom: 0; }
+    .tl-dot {
+      position: absolute;
+      left: -40px; top: 6px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      background: var(--ink);
+    }
+    .tl-item:nth-child(2) .tl-dot { border-color: var(--purple-lt); }
+    .tl-item:nth-child(3) .tl-dot { border-color: var(--gold-lt); }
+    .tl-item:nth-child(4) .tl-dot { border-color: #5BAD72; }
+    .tl-dot::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+    .tl-item:nth-child(2) .tl-dot::after { background: var(--purple-lt); }
+    .tl-item:nth-child(3) .tl-dot::after { background: var(--gold-lt); }
+    .tl-item:nth-child(4) .tl-dot::after { background: #5BAD72; }
+
+    .tl-phase {
+      font-family: var(--display);
+      font-size: 9px;
+      letter-spacing: 2.5px;
+      color: var(--gold);
+      opacity: 0.6;
+      margin-bottom: 6px;
+    }
+    .tl-item:nth-child(2) .tl-phase { color: var(--purple-lt); }
+    .tl-item:nth-child(3) .tl-phase { color: var(--gold-lt); }
+    .tl-item:nth-child(4) .tl-phase { color: #5BAD72; }
+    .tl-title {
+      font-family: var(--display);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ivory);
+      margin-bottom: 10px;
+    }
+    .tl-desc {
+      font-family: var(--serif);
+      font-size: 13px;
+      color: var(--ivory-dim);
+      opacity: 0.6;
+      line-height: 1.9;
+    }
+
+    /* 城市表 */
+    .city-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1px;
+      background: var(--rule);
+      border: 1px solid var(--rule);
+      margin-top: 40px;
+    }
+    @media(max-width:700px){ .city-grid { grid-template-columns: repeat(2,1fr); } }
+    .city-card {
+      background: var(--ink);
+      padding: 24px 18px;
+      transition: background 0.3s;
+    }
+    .city-card:hover { background: rgba(212,168,66,0.04); }
+    .city-card__name {
+      font-family: var(--display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .city-card__reason {
+      font-size: 11px;
+      color: var(--ivory-dim);
+      opacity: 0.5;
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+    .city-card__meta {
+      font-size: 10px;
+      font-family: var(--display);
+      letter-spacing: 1px;
+      color: var(--gold-dim);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ─── KPI（第七章）─── */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--rule);
+      border: 1px solid var(--rule);
+      margin-bottom: 40px;
+    }
+    @media(max-width:700px){ .kpi-row { grid-template-columns: repeat(2,1fr); } }
+    .kpi-block {
+      background: var(--ink);
+      padding: 32px 24px;
+      text-align: center;
+      transition: background 0.3s;
+    }
+    .kpi-block:hover { background: rgba(212,168,66,0.04); }
+    .kpi-block__val {
+      font-family: var(--display);
+      font-size: 44px;
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .kpi-block:nth-child(1) .kpi-block__val { color: var(--gold); }
+    .kpi-block:nth-child(2) .kpi-block__val { color: var(--purple-lt); }
+    .kpi-block:nth-child(3) .kpi-block__val { color: #4A90D9; }
+    .kpi-block:nth-child(4) .kpi-block__val { color: #D9624A; }
+    .kpi-block__label {
+      font-family: var(--display);
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--ivory-dim);
+      opacity: 0.5;
+    }
+
+    .kpi-detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .kpi-detail-table th {
+      font-family: var(--display);
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      opacity: 0.65;
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--rule);
+    }
+    .kpi-detail-table td {
+      padding: 12px 16px;
+      color: var(--ivory-dim);
+      border-bottom: 1px solid rgba(245,237,216,0.05);
+    }
+    .kpi-detail-table tr:last-child td { border-bottom: none; }
+    .kpi-detail-table tr:hover td { background: rgba(212,168,66,0.02); }
+    .kpi-target { color: var(--gold-lt); font-weight: 500; }
+
+    /* 结语 */
+    .insight-box {
+      border: 1px solid var(--rule);
+      padding: 40px 44px;
+      margin-top: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .insight-box::before {
+      content: '"';
+      position: absolute;
+      top: -20px; left: 28px;
+      font-family: var(--display);
+      font-size: 120px;
+      color: var(--gold);
+      opacity: 0.07;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .insight-box__title {
+      font-family: var(--display);
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--gold);
+      opacity: 0.7;
+      margin-bottom: 16px;
+    }
+    .insight-box__text {
+      font-family: var(--serif);
+      font-size: 14px;
+      color: var(--ivory-dim);
+      line-height: 2;
+      opacity: 0.75;
+    }
+    .insight-box__text strong { color: var(--gold-lt); font-weight: 500; }
+
+    /* ─── Footer ─── */
+    .footer {
+      padding: 48px 8vw;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .footer__left {
+      font-family: var(--display);
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--gold-dim);
+    }
+    .footer__right {
+      font-size: 11px;
+      color: var(--ivory-dim);
+      opacity: 0.35;
+    }
+
+    /* ─── 小工具类 ─── */
+    .mt-40 { margin-top: 40px; }
+    .mb-32 { margin-bottom: 32px; }
+  </style>
+</head>
+<body>
+
+<!-- 粒子背景 -->
+<canvas id="stars-canvas"></canvas>
+
+<!-- 侧边竖排导航 -->
+<aside class="side-nav">
+  <div class="side-nav__logo">GENSHIN × ESCAPE</div>
+  <a href="#crowd"   title="人群匹配">01</a>
+  <a href="#strategy" title="合作策略">02</a>
+  <a href="#gameplay" title="互动玩法">03</a>
+  <a href="#reward"   title="权益体系">04</a>
+  <a href="#winwin"   title="合作共赢">05</a>
+  <a href="#roadmap"  title="落地路径">06</a>
+  <a href="#kpi"      title="目标KPI">07</a>
+</aside>
+
+<div class="main-wrap">
+
+  <!-- ═══════════ COVER ═══════════ -->
+  <section class="cover">
+    <div class="cover__bg-text">GENSHIN</div>
+    <div class="cover__diag"></div>
+
+    <div class="cover__eyebrow fade-up">MEITUAN ENTERTAINMENT × MIHOYO · JOINT MARKETING PROPOSAL</div>
+
+    <h1 class="cover__title fade-up fade-up-d1">
+      原神<span class="x-sign">×</span>密室
+    </h1>
+    <div class="cover__title-sub fade-up fade-up-d2">剧本杀联合营销方案</div>
+
+    <p class="cover__tagline fade-up fade-up-d3">
+      以游戏场景为线下延伸·共建沉浸式体验经济<br>
+      驱动交易与订单的双向增长
+    </p>
+
+    <div class="cover__metrics fade-up fade-up-d4">
+      <div class="metric-pill">
+        <div class="metric-pill__val">65%</div>
+        <div class="metric-pill__label">人群重叠率</div>
+      </div>
+      <div class="metric-pill">
+        <div class="metric-pill__val">+40%</div>
+        <div class="metric-pill__label">GMV 增幅目标</div>
+      </div>
+      <div class="metric-pill">
+        <div class="metric-pill__val">5</div>
+        <div class="metric-pill__label">核心互动玩法</div>
+      </div>
+      <div class="metric-pill">
+        <div class="metric-pill__val">4</div>
+        <div class="metric-pill__label">联动级别</div>
+      </div>
+    </div>
+
+    <div class="cover__scroll-hint fade-up fade-up-d5">SCROLL DOWN</div>
+  </section>
+
+  <!-- ═══════════ CH01 · 人群匹配 ═══════════ -->
+  <section class="chapter" id="crowd">
+    <div class="chapter__num">01</div>
+    <div class="chapter__label fade-up">AUDIENCE ANALYSIS</div>
+    <h2 class="chapter__title fade-up fade-up-d1">人群匹配分析<br><em>为什么是「原神」？</em></h2>
+    <p class="chapter__intro fade-up fade-up-d2">两类用户均以剧情沉浸感为第一驱动力，在城市分布、消费力、兴趣圈层上高度重叠，构成天然联动基础。</p>
+
+    <div class="crowd-split fade-up fade-up-d2">
+      <div class="crowd-col">
+        <div class="crowd-col__icon">⚔️</div>
+        <div class="crowd-col__name">GENSHIN PLAYERS</div>
+        <ul>
+          <li>年龄：主力 18–30 岁，Z世代为核心</li>
+          <li>性别：男女比接近（男55% / 女45%）</li>
+          <li>城市：一二线城市占比 >75%</li>
+          <li>消费力：ARPU 高，月均氪金意愿强</li>
+          <li>兴趣：沉浸剧情、角色扮演、二次元</li>
+          <li>社交：社群分享、UGC 内容高产出</li>
+          <li>线下：对品质线下体验参与度高</li>
+          <li>触媒：B站、小红书、微博高度活跃</li>
+        </ul>
+      </div>
+      <div class="crowd-mid">× OVERLAP ×</div>
+      <div class="crowd-col">
+        <div class="crowd-col__icon">🗝️</div>
+        <div class="crowd-col__name">ESCAPE / LARP USERS</div>
+        <ul>
+          <li>年龄：主力 20–32 岁，青年白领</li>
+          <li>性别：女性用户占比略高（约55%）</li>
+          <li>城市：一二线为主，三线加速渗透</li>
+          <li>消费力：人均客单价 100–300 元</li>
+          <li>兴趣：解谜推理、剧情沉浸、角色演绎</li>
+          <li>社交：朋友拼桌、情侣出行、同好圈</li>
+          <li>动因：新鲜感、剧情驱动、稀缺体验</li>
+          <li>触媒：小红书、抖音、大众点评为主</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="overlap-card fade-up fade-up-d3">
+      <div>
+        <div class="overlap-card__title">核心重叠人群 —「沉浸式剧情探索者」</div>
+        <p class="overlap-card__desc">两类用户均以<strong>剧情沉浸感</strong>为第一驱动力，热衷<strong>角色扮演</strong>与<strong>解谜体验</strong>，具备较强付费意愿，且高度集中于一二线城市。原神玩家中已有大量用户曾体验密室/剧本杀，是天然的高转化潜力人群。</p>
+      </div>
+      <div class="overlap-pct">
+        <div class="overlap-pct__val">65%</div>
+        <span class="overlap-pct__sub">ESTIMATED OVERLAP</span>
+      </div>
+    </div>
+
+    <div class="fade-up fade-up-d4">
+      <table class="resonance-table">
+        <thead>
+          <tr>
+            <th>维度</th>
+            <th>原神玩家诉求</th>
+            <th>密室/剧本杀能给什么</th>
+            <th>联动放大效果</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="td-dim">剧情沉浸</td><td>热爱原神庞大世界观叙事</td><td>原神经典剧情线下复刻，身临其境</td><td class="td-up">情感共鸣极强，付费意愿↑↑</td></tr>
+          <tr><td class="td-dim">角色扮演</td><td>对角色有情感投入，喜好Cos</td><td>扮演原神角色参与剧本推演</td><td class="td-up">参与深度↑，晒图传播↑</td></tr>
+          <tr><td class="td-dim">稀缺收藏</td><td>追限定皮肤、道具、联名周边</td><td>提供游戏内限定道具码+实物周边</td><td class="td-up">下单决策核心驱动</td></tr>
+          <tr><td class="td-dim">社群社交</td><td>乐于在社群分享体验</td><td>体验后产出 UGC 内容</td><td class="td-up">自传播裂变，降低获客成本</td></tr>
+          <tr><td class="td-dim">挑战成就</td><td>喜好打深渊/完成成就系统</td><td>密室通关/推理解密挑战</td><td class="td-up">通关率/复购率↑</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════ CH02 · 合作策略 ═══════════ -->
+  <section class="chapter" id="strategy">
+    <div class="chapter__num">02</div>
+    <div class="chapter__label fade-up">COLLABORATION STRATEGY</div>
+    <h2 class="chapter__title fade-up fade-up-d1">合作策略框架<br><em>「游戏场景的线下延伸」</em></h2>
+    <p class="chapter__intro fade-up fade-up-d2">不做简单的「贴 Logo」联名，而是将原神的世界观、角色、剧情深度融入密室/剧本杀的空间体验，让玩家在游戏里经历过的史诗剧情，可以「走进」线下实体空间亲历。</p>
+
+    <div class="strategy-trio fade-up fade-up-d2">
+      <div class="strategy-cell">
+        <div class="strategy-cell__num">PILLAR 01</div>
+        <div class="strategy-cell__icon">🌍</div>
+        <div class="strategy-cell__title">IP 世界观延伸</div>
+        <div class="strategy-cell__desc">将原神璃月、蒙德、稻妻、须弥等地图场景，转化为线下密室/剧本杀的空间美学与剧情背景</div>
+      </div>
+      <div class="strategy-cell">
+        <div class="strategy-cell__num">PILLAR 02</div>
+        <div class="strategy-cell__icon">🎭</div>
+        <div class="strategy-cell__title">角色情感联结</div>
+        <div class="strategy-cell__desc">让玩家「扮演」原神角色参与解谜，将游戏内的角色情感投入迁移至线下消费行为</div>
+      </div>
+      <div class="strategy-cell">
+        <div class="strategy-cell__num">PILLAR 03</div>
+        <div class="strategy-cell__icon">💎</div>
+        <div class="strategy-cell__title">稀缺权益驱动</div>
+        <div class="strategy-cell__desc">游戏内限定道具（原石/翅膀/名片）+ 实物周边联合出动，构成下单的核心驱动力</div>
+      </div>
+    </div>
+
+    <div class="chapter__label fade-up mt-40">COLLABORATION LEVELS</div>
+    <div class="level-cards fade-up fade-up-d1">
+      <div class="level-card">
+        <div class="level-card__badge">L1 · BASIC</div>
+        <div class="level-card__title">基础联名</div>
+        <div class="level-card__desc">原神主题装饰、海报、立牌、联名纸袋。适用中小型门店</div>
+        <div class="level-card__bg-num">01</div>
+      </div>
+      <div class="level-card">
+        <div class="level-card__badge">L2 · SCENE</div>
+        <div class="level-card__title">场景联名</div>
+        <div class="level-card__desc">原神风格布景 + BGM + 服装道具 + 任务卡。适用中型连锁品牌</div>
+        <div class="level-card__bg-num">02</div>
+      </div>
+      <div class="level-card">
+        <div class="level-card__badge">L3 · SCRIPT</div>
+        <div class="level-card__title">剧本联名</div>
+        <div class="level-card__desc">授权原神剧情改编剧本杀 / 密室主题包间。适用大型KA品牌门店</div>
+        <div class="level-card__bg-num">03</div>
+      </div>
+      <div class="level-card">
+        <div class="level-card__badge">L4 · COLLAB</div>
+        <div class="level-card__title">深度共创</div>
+        <div class="level-card__desc">联名主题展 + 剧本杀 + 直播活动。头部品牌 + 特定城市专场</div>
+        <div class="level-card__bg-num">04</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CH03 · 互动玩法 ═══════════ -->
+  <section class="chapter" id="gameplay">
+    <div class="chapter__num">03</div>
+    <div class="chapter__label fade-up">INTERACTIVE MECHANICS</div>
+    <h2 class="chapter__title fade-up fade-up-d1">互动玩法设计<br><em>5大核心玩法驱动订单增长</em></h2>
+    <p class="chapter__intro fade-up fade-up-d2">每个玩法均以「驱动下单→促进复购→引发传播」为设计链路，共同构建增长飞轮。</p>
+
+    <div class="gameplay-stack">
+
+      <div class="gameplay-item fade-up">
+        <div class="gameplay-item__left">
+          <div class="gameplay-item__seq">01</div>
+          <div class="gameplay-item__emoji">🗺️</div>
+        </div>
+        <div class="gameplay-item__right">
+          <div class="gameplay-item__head">
+            <div class="gameplay-item__name">「神之眼」解谜通关挑战</div>
+            <span class="gameplay-item__tag tag-core">CORE CONVERSION</span>
+          </div>
+          <p class="gameplay-item__desc">以原神「神之眼」元素为核心机制。玩家在美团预订联名场后获「神之眼任务卡」，密室/剧本杀通关后核销解锁游戏内限定奖励。任务难度分层，对应不同等级奖励，驱动多次复购。</p>
+          <div class="gameplay-item__steps">
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">美团下单参与「原神联名场」，订单确认即获「神之眼任务卡」（含游戏内道具兑换码）</div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">密室/剧本杀通关后，DM 盖章确认；未通关者获「安慰奖」实体小件周边</div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">凭通关印章卡扫码领取：普通通关 → <strong>限定原石×80</strong>；完美通关（解开隐藏剧情）→ <strong>限定翅膀皮肤兑换码</strong></div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">集齐5种元素「神之眼」章（5次消费）→ 解锁隐藏任务，获<strong>限定联名名片</strong></div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">晒图至小红书/微博/B站 + 指定话题 → 额外获赠「纪念章」或「镭射纪念票根」</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gameplay-item fade-up fade-up-d1">
+        <div class="gameplay-item__left">
+          <div class="gameplay-item__seq">02</div>
+          <div class="gameplay-item__emoji">🎭</div>
+        </div>
+        <div class="gameplay-item__right">
+          <div class="gameplay-item__head">
+            <div class="gameplay-item__name">「提瓦特大陆」原神原创剧本演绎</div>
+            <span class="gameplay-item__tag tag-immerse">DEEP IMMERSION</span>
+          </div>
+          <p class="gameplay-item__desc">联合原神 IP 授权，推出「提瓦特大陆探案」系列剧本杀——璃月·往生堂奇谭 / 稻妻·明镜止水 / 须弥·净知院秘闻，在特定门店专属包厢内线下复刻经典剧情。</p>
+          <div class="gameplay-item__steps">
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">授权改编3条原神剧情剧本，每条 2.5~3h；每条剧本对应一个地区风格包厢（璃月岩壁/稻妻鸟居/须弥丛林）</div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">玩家可选择扮演角色，门店提供对应角色的专属道具（神之眼模型/武器模型）和剧情手册</div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">包厢内配合原神原声 OST 音乐环境，DM 由熟悉原神世界观的特训人员担任</div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">剧本结局分支：不同通关路径对应不同「结局剧情页」，解锁游戏内不同奖励，驱动多次体验</div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">联名实体剧本册（镭射封面+火漆封印）作为到店礼，兼具纪念与收藏价值</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gameplay-item fade-up fade-up-d2">
+        <div class="gameplay-item__left">
+          <div class="gameplay-item__seq">03</div>
+          <div class="gameplay-item__emoji">🏆</div>
+        </div>
+        <div class="gameplay-item__right">
+          <div class="gameplay-item__head">
+            <div class="gameplay-item__name">「冒险家协会」积分排行榜赛</div>
+            <span class="gameplay-item__tag tag-engage">ENGAGEMENT</span>
+          </div>
+          <p class="gameplay-item__desc">致敬原神「冒险家协会」体系，在美团 App 活动页内设置「冒险者等级」排行榜。用户每次下单积累「冒险值」，累计解锁等级，排行榜前列获丰厚奖励，以竞争机制驱动高频复购和拉新。</p>
+          <div class="gameplay-item__steps">
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">冒险等级5阶：初始冒险者→老练探险者→精英密探→传说冒险家→<strong>荣耀旅行者</strong>，每阶解锁不同实体周边礼包</div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">积分获取：首次下单+200，每次消费+100，好友拼团+50/人，社媒晒图+30，写美团点评+20</div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">活动期排行榜 TOP 10：全套联名周边大礼包 + 游戏内<strong>限定翅膀皮肤兑换码</strong></div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">每周 TOP 50 抽取：火漆印套装、联名明信片套装、角色挂件</div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">邀请好友参与联名场，被邀请人首单 → 邀请人额外+200 积分，形成拉新裂变</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gameplay-item fade-up fade-up-d3">
+        <div class="gameplay-item__left">
+          <div class="gameplay-item__seq">04</div>
+          <div class="gameplay-item__emoji">📸</div>
+        </div>
+        <div class="gameplay-item__right">
+          <div class="gameplay-item__head">
+            <div class="gameplay-item__name">「旅行者的回忆」UGC 内容征集</div>
+            <span class="gameplay-item__tag tag-social">SOCIAL VIRAL</span>
+          </div>
+          <p class="gameplay-item__desc">鼓励参与者将线下体验转化为 UGC 内容产出，以原神×密室/剧本杀的沉浸照片、体验视频在小红书、B站、抖音、微博传播，形成破圈自传播效应，扩大品牌曝光并降低新用户获客成本。</p>
+          <div class="gameplay-item__steps">
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">门店设置「旅行者打卡墙」—— 原神风格拍照打卡区（璃月/稻妻/须弥三主题），配备专属打卡框和场景道具</div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">内容激励：小红书发布 <strong>#原神×密室#</strong> 话题 → 获纪念章 1 枚；B站投稿视频获 500+ 播放 → 获游戏原石兑换码</div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">每周「最佳旅行者内容」评选：官方转发 + 礼品卡，激励高质量内容产出并形成自然传播</div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">Cos 服装参与者额外奖励：穿原神角色服装到店，享 <strong>95折 + 专属合影帧纪念品</strong></div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">在美团评价晒图 → 优质评价每月抽取 10 名赠送周边礼盒，驱动平台内内容生态繁荣</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gameplay-item fade-up fade-up-d4">
+        <div class="gameplay-item__left">
+          <div class="gameplay-item__seq">05</div>
+          <div class="gameplay-item__emoji">👥</div>
+        </div>
+        <div class="gameplay-item__right">
+          <div class="gameplay-item__head">
+            <div class="gameplay-item__name">「同行者计划」拼团组队玩法</div>
+            <span class="gameplay-item__tag tag-gmv">GMV GROWTH</span>
+          </div>
+          <p class="gameplay-item__desc">针对密室/剧本杀的社交拼桌属性，结合原神多人共斗玩法设计「同行者计划」。通过拼团机制降低单人参与门槛，同时利用「队长」制度激励高黏性用户主动拉新，形成滚雪球式订单增长。</p>
+          <div class="gameplay-item__steps">
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">发起联名场拼团：1名「队长」发起，3~6名「旅行者」跟团，满员享<strong>团购价9折起</strong></div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">队长专属激励：每成功带1人入团 → 原石×30；带满5人 → 获<strong>限定文件夹（联名款）</strong></div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">全队通关奖励：6人满团全部通关 → 每人获联名纸袋礼包（含明信片+吧唧+纪念章）</div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">「跨城同行」特供：异地好友跨城各自在本地门店同步参与相同剧本 → 完成后各获<strong>限定角色挂件</strong></div></div>
+            <div class="gameplay-step"><div class="gameplay-step__num">→</div><div class="gameplay-step__text">节假日「元素组队战」：凑齐6种元素属性角色（火水风雷冰岩各1）满桌 → 额外奖励全组限定联名礼盒</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════ CH04 · 权益体系 ═══════════ -->
+  <section class="chapter" id="reward">
+    <div class="chapter__num">04</div>
+    <div class="chapter__label fade-up">REWARD SYSTEM</div>
+    <h2 class="chapter__title fade-up fade-up-d1">权益体系设计<br><em>数字道具 × 实物周边双驱动</em></h2>
+    <p class="chapter__intro fade-up fade-up-d2">既有游戏内限定道具满足玩家收藏欲，又有实物周边满足线下展示分享需求，还有梯度化权益促进多次复购，三者共同构建完整的转化闭环。</p>
+
+    <div class="reward-mosaic fade-up fade-up-d2">
+      <div class="reward-group rg-digital">
+        <div class="reward-group__title">🎮 游戏内数字权益</div>
+        <div class="reward-item"><span>限定翅膀皮肤兑换码（完美通关专属）</span></div>
+        <div class="reward-item"><span>限定名片 ×1（集5次通关章）</span></div>
+        <div class="reward-item"><span>原石 ×80~160（按通关级别）</span></div>
+        <div class="reward-item"><span>角色专属头像框（联名特供款）</span></div>
+        <div class="reward-item"><span>冒险家协会经验书 ×5</span></div>
+        <div class="reward-item"><span>限定公告板留言表情</span></div>
+      </div>
+      <div class="reward-group rg-physical">
+        <div class="reward-group__title">🏅 实物周边权益</div>
+        <div class="reward-item"><span>镭射纪念票根（每场专属编号，可收藏）</span></div>
+        <div class="reward-item"><span>联名吧唧（随机1枚，集角色系列）</span></div>
+        <div class="reward-item"><span>原神×密室联名海报（限量印刷）</span></div>
+        <div class="reward-item"><span>角色立牌桌摆（门店专属款）</span></div>
+        <div class="reward-item"><span>纪念章（不同主题门店设计不同）</span></div>
+        <div class="reward-item"><span>火漆印套装（高阶会员专属）</span></div>
+      </div>
+      <div class="reward-group rg-bundle">
+        <div class="reward-group__title">🎁 礼包/套装权益</div>
+        <div class="reward-item"><span>联名礼盒（含明信片+挂件+吧唧+纸袋）</span></div>
+        <div class="reward-item"><span>联名文件夹（收纳各类纪念票根）</span></div>
+        <div class="reward-item"><span>角色主题明信片套装（6张一组）</span></div>
+        <div class="reward-item"><span>限量珍藏版礼盒（TOP10 排行榜奖励）</span></div>
+        <div class="reward-item"><span>联名帆布纸袋（到店通用礼品袋）</span></div>
+        <div class="reward-item"><span>签名海报（DM联合官方联名签名款）</span></div>
+      </div>
+      <div class="reward-group rg-coupon">
+        <div class="reward-group__title">💰 消费优惠权益</div>
+        <div class="reward-item"><span>联名场专属消费券（满100减30）</span></div>
+        <div class="reward-item"><span>复购优惠：二刷享9折</span></div>
+        <div class="reward-item"><span>拼团专享价（满3人9折，满5人8.5折）</span></div>
+        <div class="reward-item"><span>会员优先购票权（不对外公开场次）</span></div>
+        <div class="reward-item"><span>生日特权：当月享8.8折</span></div>
+        <div class="reward-item"><span>黑金/黑钻会员专属隐藏关卡场次</span></div>
+      </div>
+    </div>
+
+    <div class="chapter__label fade-up mt-40">REPURCHASE LOOP</div>
+    <div class="repurchase-flow fade-up fade-up-d1">
+      <div class="flow-step">
+        <div class="flow-step__emoji">🎟️</div>
+        <div class="flow-step__label">首次下单</div>
+        <div class="flow-step__sub">任务卡+原石</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step__emoji">✅</div>
+        <div class="flow-step__label">通关达成</div>
+        <div class="flow-step__sub">镭射票根+吧唧</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step__emoji">📢</div>
+        <div class="flow-step__label">社媒晒图</div>
+        <div class="flow-step__sub">积分+纪念章</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step__emoji">👥</div>
+        <div class="flow-step__label">带友拼团</div>
+        <div class="flow-step__sub">等级提升</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step__emoji">🏆</div>
+        <div class="flow-step__label">集5章印</div>
+        <div class="flow-step__sub">限定名片码</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step__emoji">👑</div>
+        <div class="flow-step__label">荣耀旅行者</div>
+        <div class="flow-step__sub">翅膀+礼盒</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CH05 · 合作共赢 ═══════════ -->
+  <section class="chapter" id="winwin">
+    <div class="chapter__num">05</div>
+    <div class="chapter__label fade-up">WIN-WIN FRAMEWORK</div>
+    <h2 class="chapter__title fade-up fade-up-d1">三方合作共赢<br><em>各取所需，互补共生</em></h2>
+    <p class="chapter__intro fade-up fade-up-d2">美团作为消费连接平台，承担流量分发 + 权益设计 + 转化闭环三重角色，助力原神玩家自然转化为密室/剧本杀消费者。</p>
+
+    <div class="winwin-grid fade-up fade-up-d2">
+      <div class="winwin-col wc-genshin">
+        <div class="winwin-col__icon">⚔️</div>
+        <div class="winwin-col__name">MIHOYO · 原神</div>
+        <div class="winwin-item"><span class="wi-icon">📍</span><span>线下触达原有存量玩家</span></div>
+        <div class="winwin-item"><span class="wi-icon">🆕</span><span>获取密室/剧本杀圈层新用户</span></div>
+        <div class="winwin-item"><span class="wi-icon">📣</span><span>IP 线下曝光与品牌年轻化</span></div>
+        <div class="winwin-item"><span class="wi-icon">🎬</span><span>优质 UGC 内容二次传播</span></div>
+        <div class="winwin-item"><span class="wi-icon">💎</span><span>限定道具驱动游戏内消费</span></div>
+        <div class="winwin-item"><span class="wi-icon">🤝</span><span>扩大 IP 授权商业化版图</span></div>
+      </div>
+      <div class="winwin-col wc-meituan">
+        <div class="winwin-col__icon">🟡</div>
+        <div class="winwin-col__name">MEITUAN · 美团</div>
+        <div class="winwin-item"><span class="wi-icon">💰</span><span>密室/剧本杀品类 GMV 与订单量双增长</span></div>
+        <div class="winwin-item"><span class="wi-icon">🆕</span><span>借原神 IP 触达美团以外的年轻用户</span></div>
+        <div class="winwin-item"><span class="wi-icon">📊</span><span>提升玩乐品类在 App 内活跃度与留存</span></div>
+        <div class="winwin-item"><span class="wi-icon">🎯</span><span>建立「IP联名」可复制的方法论</span></div>
+        <div class="winwin-item"><span class="wi-icon">📢</span><span>活动传播提升美团玩乐品类知名度</span></div>
+        <div class="winwin-item"><span class="wi-icon">🔗</span><span>构建游戏IP×本地生活创新商业模式</span></div>
+      </div>
+      <div class="winwin-col wc-store">
+        <div class="winwin-col__icon">🗝️</div>
+        <div class="winwin-col__name">STORES · 密室/剧本杀商家</div>
+        <div class="winwin-item"><span class="wi-icon">👥</span><span>原神玩家圈层精准引流</span></div>
+        <div class="winwin-item"><span class="wi-icon">📈</span><span>联名热度带动订单显著增长</span></div>
+        <div class="winwin-item"><span class="wi-icon">🎨</span><span>IP 素材降低场景设计成本</span></div>
+        <div class="winwin-item"><span class="wi-icon">🔄</span><span>稀缺权益驱动高复购率</span></div>
+        <div class="winwin-item"><span class="wi-icon">📸</span><span>打卡传播提升品牌知名度</span></div>
+        <div class="winwin-item"><span class="wi-icon">💰</span><span>客单价与到店频次双提升</span></div>
+      </div>
+    </div>
+
+    <div class="chapter__label fade-up mt-40">RESOURCE ALLOCATION</div>
+    <div class="fade-up fade-up-d1 alloc-matrix">
+
+      <!-- 表头 -->
+      <div class="am-head-cell col-label">资源类型</div>
+      <div class="am-head-cell col-genshin">⚔ 原神 · 米哈游</div>
+      <div class="am-head-cell col-store">🗝 密室/剧本杀商家</div>
+      <div class="am-head-cell col-meituan">🟠 美团平台</div>
+
+      <!-- IP 授权 -->
+      <div class="am-row">
+        <div class="am-cell row-label">IP 授权</div>
+        <div class="am-cell am-genshin"><span class="am-content"><span class="am-icon">✦</span>角色 / 场景 / 剧情使用授权</span></div>
+        <div class="am-cell am-na">·</div>
+        <div class="am-cell am-na">·</div>
+      </div>
+
+      <!-- 游戏内道具 -->
+      <div class="am-row">
+        <div class="am-cell row-label">游戏内道具</div>
+        <div class="am-cell am-genshin"><span class="am-content"><span class="am-icon">✦</span>限定翅膀 / 名片 / 原石兑换码</span></div>
+        <div class="am-cell am-na">·</div>
+        <div class="am-cell am-na">·</div>
+      </div>
+
+      <!-- 美术素材 -->
+      <div class="am-row">
+        <div class="am-cell row-label">美术素材</div>
+        <div class="am-cell am-genshin"><span class="am-content"><span class="am-icon">✦</span>官方角色 / 场景素材包</span></div>
+        <div class="am-cell am-na">·</div>
+        <div class="am-cell am-na">·</div>
+      </div>
+
+      <!-- 线下场景 -->
+      <div class="am-row">
+        <div class="am-cell row-label">线下场景</div>
+        <div class="am-cell am-na">·</div>
+        <div class="am-cell am-store"><span class="am-content"><span class="am-icon">✦</span>包厢改造 / 主题布景投入</span></div>
+        <div class="am-cell am-na">·</div>
+      </div>
+
+      <!-- 剧本创作 -->
+      <div class="am-row">
+        <div class="am-cell row-label">剧本创作</div>
+        <div class="am-cell am-genshin"><span class="am-content"><span class="am-icon">✦</span>IP 世界观指导</span></div>
+        <div class="am-cell am-store"><span class="am-content"><span class="am-icon">✦</span>剧本制作 / DM 专项培训</span></div>
+        <div class="am-cell am-na">·</div>
+      </div>
+
+      <!-- 实物周边 -->
+      <div class="am-row">
+        <div class="am-cell row-label">实物周边</div>
+        <div class="am-cell am-genshin"><span class="am-content"><span class="am-icon">✦</span>品控 / 联名设计审核</span></div>
+        <div class="am-cell am-na">·</div>
+        <div class="am-cell am-meituan"><span class="am-content"><span class="am-icon">✦</span>采购渠道支持 / 备货</span></div>
+      </div>
+
+      <!-- 流量分发 -->
+      <div class="am-row">
+        <div class="am-cell row-label">流量分发</div>
+        <div class="am-cell am-genshin"><span class="am-content"><span class="am-icon">✦</span>游戏内公告 / 官方社媒推送</span></div>
+        <div class="am-cell am-na">·</div>
+        <div class="am-cell am-meituan"><span class="am-content"><span class="am-icon">✦</span>App 资源位 / 搜索权重 / 首页推荐</span></div>
+      </div>
+
+      <!-- 优惠券设计 -->
+      <div class="am-row">
+        <div class="am-cell row-label">优惠权益</div>
+        <div class="am-cell am-na">·</div>
+        <div class="am-cell am-na">·</div>
+        <div class="am-cell am-meituan"><span class="am-content"><span class="am-icon">✦</span>消费券 / 立减 / 拼团配置</span></div>
+      </div>
+
+      <!-- 传播物料 -->
+      <div class="am-row">
+        <div class="am-cell row-label">传播物料</div>
+        <div class="am-cell am-genshin"><span class="am-content"><span class="am-icon">✦</span>联合署名 / IP 物料授权</span></div>
+        <div class="am-cell am-store"><span class="am-content"><span class="am-icon">✦</span>门店线下海报 / 宣传</span></div>
+        <div class="am-cell am-meituan"><span class="am-content"><span class="am-icon">✦</span>App 内容营销 / 公域投放</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════ CH06 · 落地路径 ═══════════ -->
+  <section class="chapter" id="roadmap">
+    <div class="chapter__num">06</div>
+    <div class="chapter__label fade-up">LAUNCH ROADMAP</div>
+    <h2 class="chapter__title fade-up fade-up-d1">落地路径规划<br><em>分阶段推进，逐步深化</em></h2>
+    <p class="chapter__intro fade-up fade-up-d2">建议以3个月为一周期，首轮选5~8个重点城市，每城2~3家KA门店进行试点，再逐步扩大。</p>
+
+    <div class="timeline fade-up fade-up-d2">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-phase">PHASE 01 · T-45天~T-30天 · 共建期</div>
+        <div class="tl-title">合作框架确定与资源锁定</div>
+        <p class="tl-desc">完成三方合作协议签署；确认参与城市/门店范围；原神提供 IP 使用授权包及游戏内道具分配方案；门店确认场景改造预算和排期；美团平台侧确认资源位排期和消费券配置方案。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-phase">PHASE 02 · T-30天~T-14天 · 筹备期</div>
+        <div class="tl-title">场景搭建与物料制作</div>
+        <p class="tl-desc">门店完成原神主题包厢布景改造（L2以上级别）；联名剧本完成创作与审定；实物周边完成设计打样与小批量生产；游戏内道具兑换码系统对接与测试；美团活动落地页上线测试；DM培训完成。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-phase">PHASE 03 · T-7天~T日 · 预热期</div>
+        <div class="tl-title">预热传播与预售启动</div>
+        <p class="tl-desc">三方联合发布联名海报（小红书/微博/B站/抖音同步）；美团 App 活动落地页正式上线，开启预售；原神游戏内公告推送；KOL/UP主提前体验并发布种草内容；门店完成最终装饰和物料就位。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-phase">PHASE 04 · T日起 · 活动期（建议60~90天）</div>
+        <div class="tl-title">正式上线，持续运营</div>
+        <p class="tl-desc">活动正式开启，监控核心数据（每日订单量/领券转化率/通关率/晒图量）；每周更新排行榜；每2周推出「限定隐藏剧情」特供场次刺激复购；活动尾期推「倒计时」稀缺感营销；活动结束后输出完整数据复盘。</p>
+      </div>
+    </div>
+
+    <div class="chapter__label fade-up mt-40">PILOT CITIES</div>
+    <div class="city-grid fade-up fade-up-d1">
+      <div class="city-card">
+        <div class="city-card__name">上海</div>
+        <div class="city-card__reason">密室/剧本杀最密集城市，原神玩家基数最大</div>
+        <div class="city-card__meta"><span>3~4家门店</span><span>L3~L4 级别</span></div>
+      </div>
+      <div class="city-card">
+        <div class="city-card__name">北京</div>
+        <div class="city-card__reason">原神玩家高消费力，品牌联名首选展示窗口</div>
+        <div class="city-card__meta"><span>2~3家门店</span><span>L3~L4 级别</span></div>
+      </div>
+      <div class="city-card">
+        <div class="city-card__name">成都</div>
+        <div class="city-card__reason">玩乐品类渗透率高，二次元氛围浓厚</div>
+        <div class="city-card__meta"><span>2家门店</span><span>L2~L3 级别</span></div>
+      </div>
+      <div class="city-card">
+        <div class="city-card__name">广深</div>
+        <div class="city-card__reason">米哈游大本营，玩家活跃，市场教育成本低</div>
+        <div class="city-card__meta"><span>2家门店</span><span>L2~L3 级别</span></div>
+      </div>
+      <div class="city-card">
+        <div class="city-card__name">杭州</div>
+        <div class="city-card__reason">互联网城市，二次元/游戏用户密度高</div>
+        <div class="city-card__meta"><span>1~2家门店</span><span>L2 级别</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CH07 · KPI ═══════════ -->
+  <section class="chapter" id="kpi">
+    <div class="chapter__num">07</div>
+    <div class="chapter__label fade-up">TARGETS & KPI</div>
+    <h2 class="chapter__title fade-up fade-up-d1">目标与核心 KPI<br><em>做高交易与订单的总目标</em></h2>
+    <p class="chapter__intro fade-up fade-up-d2">以「精准人群匹配 + 稀缺权益驱动 + 完善复购机制 + 拼团拉新裂变 + 内容传播放大」五力合一，驱动密室/剧本杀品类 GMV 与订单量的显著提升。</p>
+
+    <div class="kpi-row fade-up fade-up-d2">
+      <div class="kpi-block">
+        <div class="kpi-block__val">+40%</div>
+        <div class="kpi-block__label">GMV 环比增幅</div>
+      </div>
+      <div class="kpi-block">
+        <div class="kpi-block__val">+35%</div>
+        <div class="kpi-block__label">订单量环比增幅</div>
+      </div>
+      <div class="kpi-block">
+        <div class="kpi-block__val">30%</div>
+        <div class="kpi-block__label">新客占比目标</div>
+      </div>
+      <div class="kpi-block">
+        <div class="kpi-block__val">2.5×</div>
+        <div class="kpi-block__label">人均复购次数提升</div>
+      </div>
+    </div>
+
+    <div class="fade-up fade-up-d3">
+      <table class="kpi-detail-table">
+        <thead>
+          <tr><th>维度</th><th>核心指标</th><th>目标值</th><th>数据来源</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>交易</td><td>活动期累计 GMV</td><td class="kpi-target">较常规期 +40%</td><td>美团交易数据</td></tr>
+          <tr><td>订单</td><td>活动期累计订单量</td><td class="kpi-target">较常规期 +35%</td><td>美团交易数据</td></tr>
+          <tr><td>新客</td><td>来自原神玩家的新增消费用户数</td><td class="kpi-target">占活动消费用户 30%</td><td>美团用户行为数据</td></tr>
+          <tr><td>复购</td><td>活动期内人均消费次数</td><td class="kpi-target">≥ 2.5次（常规约1次）</td><td>美团用户数据</td></tr>
+          <tr><td>传播</td><td>相关话题社媒总曝光量</td><td class="kpi-target">≥ 5000万次</td><td>社媒监控工具</td></tr>
+          <tr><td>互动</td><td>联名场 UGC 内容发布量</td><td class="kpi-target">≥ 5万条</td><td>社媒监控工具</td></tr>
+          <tr><td>权益核销</td><td>游戏内道具兑换码核销率</td><td class="kpi-target">≥ 85%</td><td>米哈游数据</td></tr>
+          <tr><td>口碑</td><td>美团活动页好评率</td><td class="kpi-target">≥ 4.8分</td><td>美团评价系统</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight-box fade-up fade-up-d4">
+      <div class="insight-box__title">WHY THIS WORKS</div>
+      <p class="insight-box__text">
+        <strong>精准人群匹配</strong>——原神玩家与密室/剧本杀用户的高度重叠，确保流量精准，不浪费。<br>
+        <strong>稀缺权益驱动</strong>——限定游戏内道具（翅膀皮肤/名片/原石）是原神玩家强付费动机，直接转化下单行为。<br>
+        <strong>复购机制完善</strong>——集印章/等级排行榜/多结局剧本，让用户有充分理由多次消费。<br>
+        <strong>拼团拉新裂变</strong>——同行者计划通过社交关系链带来新增订单，降低获客成本。<br>
+        <strong>内容传播放大</strong>——UGC 内容征集形成自然口碑传播，持续为活动引入免费流量。
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer__left">GENSHIN × ESCAPE · JOINT MARKETING PROPOSAL</div>
+    <div class="footer__right">美团玩乐出品 · 本方案基于公开人群数据及行业经验，具体数字需结合实际合作资源调整</div>
+  </footer>
+
+</div><!-- /main-wrap -->
+
+<script>
+// ─── 粒子背景（星空效果）───
+(function() {
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, stars = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function initStars() {
+    stars = [];
+    const count = Math.floor(W * H / 6000);
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.2 + 0.2,
+        alpha: Math.random() * 0.6 + 0.1,
+        speed: Math.random() * 0.3 + 0.05,
+        twinkle: Math.random() * Math.PI * 2,
+        twinkleSpeed: Math.random() * 0.02 + 0.005,
+        color: Math.random() > 0.85 ? '#D4A842' : '#ffffff'
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    stars.forEach(s => {
+      s.twinkle += s.twinkleSpeed;
+      const a = s.alpha * (0.6 + 0.4 * Math.sin(s.twinkle));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.color === '#D4A842'
+        ? `rgba(212,168,66,${a})`
+        : `rgba(255,255,255,${a})`;
+      ctx.fill();
+      // 向上缓慢漂移
+      s.y -= s.speed * 0.1;
+      if (s.y < -2) s.y = H + 2;
+    });
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  initStars();
+  draw();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+})();
+
+// ─── 滚动淡入动画 ───
+(function() {
+  const els = document.querySelectorAll('.fade-up');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  els.forEach(el => io.observe(el));
+})();
+
+// ─── 侧边导航高亮 ───
+(function() {
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('.side-nav a');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.side-nav a[href="#${e.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3 });
+  sections.forEach(s => io.observe(s));
+})();
+</script>
+</body>
+</html>
+
